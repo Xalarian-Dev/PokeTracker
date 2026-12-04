@@ -39,6 +39,16 @@ const changelogFR_juin2026: ChangeLogEntry = {
 export const changelogFR: ChangeLogEntry[] = [
     {
         title: "Nouveautés",
+        date: "4 décembre 2026",
+        sectionTitle: "Shiny de la semaine",
+        features: "Nouvelles fonctionnalités",
+        featuresList: [
+            "Communauté : chaque semaine, un « shiny de la semaine », le même pour tout le monde, s'affiche en haut de la page Communauté, avec les jeux où le trouver. Le bouton « Le chasser » ouvre la page Chasse avec ce Pokémon en cible. Il change chaque lundi",
+        ],
+        close: "Fermer"
+    },
+    {
+        title: "Nouveautés",
         date: "20 novembre 2026",
         sectionTitle: "Affichage sur mobile",
         features: "Corrections & Améliorations",

@@ -39,6 +39,16 @@ const changelogJP_juin2026: ChangeLogEntry = {
 export const changelogJP: ChangeLogEntry[] = [
     {
         title: "更新履歴",
+        date: "2026年12月4日",
+        sectionTitle: "今週の色違い",
+        features: "新機能",
+        featuresList: [
+            "コミュニティ：毎週、全員共通の「今週の色違い」がコミュニティページの上部に表示され、出会えるゲームも確認できます。「狙ってみる」ボタンで、このポケモンを目標にした状態で「ハント」ページが開きます。毎週月曜日に変わります",
+        ],
+        close: "閉じる"
+    },
+    {
+        title: "更新履歴",
         date: "2026年11月20日",
         sectionTitle: "モバイル表示",
         features: "修正と改善",
