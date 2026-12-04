@@ -67,8 +67,14 @@ class QueryBuilder implements PromiseLike<Result> {
         return ' WHERE ' + this.filters.map(([c, v]) => { params.push(v); return `${ident(c)} = $${params.length}`; }).join(' AND ');
     }
 
-    private build(): { text: string; params: unknown[]; returnsRows: boolean } {
+    /** Construit la commande SQL sans l'exécuter (public pour les tests : tests/pg-shim.test.ts). */
+    build(): { text: string; params: unknown[]; returnsRows: boolean } {
         const t = ident(this.table);
+        // Comme supabase-js/PostgREST : une mise à jour ou une suppression sans filtre toucherait
+        // toute la table (toutes les lignes de tous les joueurs). On la refuse.
+        if ((this.action === 'update' || this.action === 'delete') && this.filters.length === 0) {
+            throw new Error(`Refused: ${this.action.toUpperCase()} on ${this.table} without any filter (.eq)`);
+        }
         const params: unknown[] = [];
         const keys = this.payload ? Object.keys(this.payload) : [];
         const ret = () => ` RETURNING ${this.columnList()}`;
