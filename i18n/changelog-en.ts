@@ -50,6 +50,16 @@ const changelogEN_juin2026: ChangeLogEntry = {
 export const changelogEN: ChangeLogEntry[] = [
     {
         title: "What's New",
+        date: "December 4, 2026",
+        sectionTitle: "Shiny of the Week",
+        features: "New Features",
+        featuresList: [
+            "Community: every week, a “shiny of the week”, the same for everyone, appears at the top of the Community page, with the games where you can find it. The “Hunt it” button opens the Hunt page with this Pokémon as your target. It changes every Monday",
+        ],
+        close: "Close"
+    },
+    {
+        title: "What's New",
         date: "November 20, 2026",
         sectionTitle: "Mobile Display",
         features: "Fixes & Improvements",
