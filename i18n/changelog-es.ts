@@ -39,6 +39,16 @@ const changelogES_juin2026: ChangeLogEntry = {
 export const changelogES: ChangeLogEntry[] = [
     {
         title: "Novedades",
+        date: "4 de diciembre de 2026",
+        sectionTitle: "Shiny de la semana",
+        features: "Nuevas funcionalidades",
+        featuresList: [
+            "Comunidad: cada semana, un «shiny de la semana», el mismo para todos, aparece arriba en la página Comunidad, con los juegos donde encontrarlo. El botón «Cazarlo» abre la página Caza con este Pokémon como objetivo. Cambia cada lunes",
+        ],
+        close: "Cerrar"
+    },
+    {
+        title: "Novedades",
         date: "20 de noviembre de 2026",
         sectionTitle: "Visualización en móvil",
         features: "Correcciones y mejoras",

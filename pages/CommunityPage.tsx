@@ -1,8 +1,9 @@
 import React from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { CommunityFeed } from '../components/CommunityFeed';
+import { WeeklyShinyCard } from '../components/WeeklyShinyCard';
 
-/** Fil de la communauté : derniers shiny capturés par les dresseurs */
+/** Page Communauté : shiny de la semaine, puis fil des derniers shiny capturés par les dresseurs */
 const CommunityPage: React.FC = () => {
     const { t } = useLanguage();
 
@@ -15,6 +16,7 @@ const CommunityPage: React.FC = () => {
                     {t('community_feed_live')}
                 </span>
             </div>
+            <WeeklyShinyCard />
             <CommunityFeed variant="grid" />
         </div>
     );

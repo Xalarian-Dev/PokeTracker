@@ -8,7 +8,8 @@ import { Button, Input, Label, Select, SelectContent, SelectItem, SelectTrigger,
 import { useToast } from '../hooks/use-toast';
 import { Check, Minus, Plus, Search, X } from 'lucide-react';
 
-const STORAGE_KEY = 'pokeTrackerHunt';
+/** Clé de la chasse en cours dans le stockage local (aussi écrite par le « shiny de la semaine », page Communauté) */
+export const STORAGE_KEY = 'pokeTrackerHunt';
 const MAX_ENCOUNTERS = 9_999_999;
 const MAX_SUGGESTIONS = 8;
 const LISTBOX_ID = 'hunt-suggestions';
