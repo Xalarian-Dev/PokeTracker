@@ -1,7 +1,10 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useUser, useAuth } from '@clerk/react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { loadPokemonForms, toggleFormShiny, setFavoriteForm as setFavoriteFormAPI } from '../services/pokemonFormsService';
+import { isSessionExpiredError } from '../services/authTokenStore';
+import { createPokemonSaveTracker, type PokemonState } from '../services/pokemonSaveTracker';
+import { toast } from './use-toast';
 import {
     fetchShinyPokemon,
     fetchShinyCollection,
@@ -12,6 +15,13 @@ import {
     migrateLocalStorageToSupabase,
     getUserPreferences
 } from '../services/supabase';
+
+/** Copie de la table avec cette valeur pour ce Pokémon (ou sans lui si la valeur est absente) */
+function withEntry<V>(map: Map<string, V>, pokemonId: string, value: V | undefined): Map<string, V> {
+    const next = new Map(map);
+    if (value === undefined) next.delete(pokemonId); else next.set(pokemonId, value);
+    return next;
+}
 
 interface UsePokemonDataParams {
     username: string | null;
@@ -37,6 +47,34 @@ export function usePokemonData({ username }: UsePokemonDataParams) {
     const { t } = useLanguage();
     const storageKey = username ? `shinyTrackerData_${username}` : null;
     const userId = clerkUser?.id;
+
+    // Texte dans la langue du moment, sans recréer les fonctions ci-dessous à chaque affichage
+    const tRef = useRef(t);
+    tRef.current = t;
+
+    /** Remet l'écran dans cet état pour un seul Pokémon (après un enregistrement échoué) */
+    const applyPokemonState = useCallback((pokemonId: string, state: PokemonState) => {
+        setShinyPokemons(prev => {
+            const next = new Set(prev);
+            if (state.isShiny) next.add(pokemonId); else next.delete(pokemonId);
+            return next;
+        });
+        setShinyDetails(prev => withEntry(prev, pokemonId, state.details));
+        setShinyForms(prev => withEntry(prev, pokemonId, state.forms));
+        setFavoriteForms(prev => withEntry(prev, pokemonId, state.favorite));
+    }, []);
+
+    const [trackSave] = useState(() => createPokemonSaveTracker({
+        apply: applyPokemonState,
+        notifyError: () => toast({ title: tRef.current('collection_save_error'), variant: 'destructive' }),
+    }));
+
+    const currentState = useCallback((pokemonId: string): PokemonState => ({
+        isShiny: shinyPokemons.has(pokemonId),
+        details: shinyDetails.get(pokemonId),
+        forms: shinyForms.get(pokemonId),
+        favorite: favoriteForms.get(pokemonId),
+    }), [shinyPokemons, shinyDetails, shinyForms, favoriteForms]);
 
     // Load data on mount
     useEffect(() => {
@@ -87,8 +125,11 @@ export function usePokemonData({ username }: UsePokemonDataParams) {
                         favoriteFormsMap.set(pokemonId, formId);
                     });
                     setFavoriteForms(favoriteFormsMap);
-                } catch {
-                    // Failed to load forms
+                } catch (error) {
+                    // Sans ce message, les formes sembleraient simplement toutes décochées
+                    if (!isSessionExpiredError(error)) {
+                        toast({ title: tRef.current('forms_load_error'), variant: 'destructive' });
+                    }
                 }
 
                 if (storageKey) {
@@ -140,7 +181,7 @@ export function usePokemonData({ username }: UsePokemonDataParams) {
             return;
         }
 
-        try {
+        await trackSave(pokemonId, currentState(pokemonId), async () => {
             const isCurrentlyShiny = shinyPokemons.has(pokemonId);
             // Retirer ou (re)marquer un shiny par la grille repart sans jeu ni rencontres
             setShinyDetails(prev => {
@@ -176,11 +217,8 @@ export function usePokemonData({ username }: UsePokemonDataParams) {
                 setShinyPokemons(prev => new Set([...prev, pokemonId]));
                 await addShinyPokemon(userId, pokemonId);
             }
-        } catch {
-            const shinies = await fetchShinyPokemon(userId);
-            setShinyPokemons(shinies);
-        }
-    }, [userId, shinyPokemons, shinyForms]);
+        });
+    }, [userId, shinyPokemons, shinyForms, trackSave, currentState]);
 
     /** Page « Chasse » : marque le Pokémon comme capturé en shiny, avec le jeu et le nombre de rencontres du compteur */
     const captureShiny = useCallback(async (pokemonId: string, details: { game: string | null; encounters: number }) => {
@@ -242,44 +280,38 @@ export function usePokemonData({ username }: UsePokemonDataParams) {
             return newMap;
         });
 
-        await toggleFormShiny(pokemonId, formId, newShinyState);
+        const otherFormsShiny = Array.from(shinyForms.get(pokemonId) || []).some(id => id !== formId);
+        const save = async () => {
+            if (userId) await toggleFormShiny(pokemonId, formId, newShinyState);
 
-        if (newShinyState) {
-            setShinyPokemons(prev => new Set(prev).add(pokemonId));
-            await addShinyPokemon(userId!, pokemonId);
-        } else {
-            const otherFormsShiny = Array.from(shinyForms.get(pokemonId) || [])
-                .filter(id => id !== formId).length > 0;
-
-            if (!otherFormsShiny) {
+            if (newShinyState) {
+                setShinyPokemons(prev => new Set(prev).add(pokemonId));
+                if (userId) await addShinyPokemon(userId, pokemonId);
+            } else if (!otherFormsShiny) {
                 setShinyPokemons(prev => {
                     const newSet = new Set(prev);
                     newSet.delete(pokemonId);
                     return newSet;
                 });
-                await removeShinyPokemon(userId!, pokemonId);
+                if (userId) await removeShinyPokemon(userId, pokemonId);
             }
-        }
 
-        const currentFavorite = favoriteForms.get(pokemonId);
-        if (newShinyState && !currentFavorite) {
-            setFavoriteForms(prev => {
-                const newMap = new Map(prev);
-                newMap.set(pokemonId, formId);
-                return newMap;
-            });
-            await setFavoriteFormAPI(pokemonId, formId);
-        }
-    }, [userId, shinyForms, favoriteForms]);
+            if (userId && newShinyState && !favoriteForms.get(pokemonId)) {
+                setFavoriteForms(prev => withEntry(prev, pokemonId, formId));
+                await setFavoriteFormAPI(pokemonId, formId);
+            }
+        };
+
+        // Visiteur sans compte : rien n'est envoyé, donc rien ne peut échouer
+        if (!userId) return save();
+        await trackSave(pokemonId, currentState(pokemonId), save);
+    }, [userId, shinyForms, favoriteForms, trackSave, currentState]);
 
     const setFavoriteForm = useCallback(async (pokemonId: string, formId: string) => {
-        setFavoriteForms(prev => {
-            const newMap = new Map(prev);
-            newMap.set(pokemonId, formId);
-            return newMap;
-        });
-        await setFavoriteFormAPI(pokemonId, formId);
-    }, []);
+        setFavoriteForms(prev => withEntry(prev, pokemonId, formId));
+        if (!userId) return;
+        await trackSave(pokemonId, currentState(pokemonId), () => setFavoriteFormAPI(pokemonId, formId));
+    }, [userId, trackSave, currentState]);
 
     const confirmMigration = useCallback(async () => {
         const ids = pendingMigration;

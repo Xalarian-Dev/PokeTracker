@@ -39,6 +39,16 @@ const changelogFR_juin2026: ChangeLogEntry = {
 export const changelogFR: ChangeLogEntry[] = [
     {
         title: "Nouveautés",
+        date: "29 décembre 2026",
+        sectionTitle: "Enregistrement des formes",
+        features: "Corrections & Améliorations",
+        featuresList: [
+            "Collection : si l'enregistrement d'un shiny, d'une forme ou d'une forme favorite échoue (connexion coupée, par exemple), un message vous prévient et la carte revient à son état réel",
+        ],
+        close: "Fermer"
+    },
+    {
+        title: "Nouveautés",
         date: "4 décembre 2026",
         sectionTitle: "Shiny de la semaine",
         features: "Nouvelles fonctionnalités",

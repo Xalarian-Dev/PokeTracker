@@ -287,6 +287,8 @@ export const ui = {
     legend_multi: "Several generations",
     legend_colors: "When a game with two versions is selected, a card's background color shows which version the Pokémon is available in.",
     save_error: "Couldn't save your preferences. Please try again.",
+    collection_save_error: "Couldn't save this change. Check your connection and try again.",
+    forms_load_error: "Couldn't load your forms. Reload the page before changing them.",
     delete_account_error: "Account deletion failed. Try again or contact us.",
     migrate_local_data: "Data saved on this device was found. Do you want to sync it to your account?",
     migrate_sync: "Sync",

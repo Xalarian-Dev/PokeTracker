@@ -50,6 +50,16 @@ const changelogEN_juin2026: ChangeLogEntry = {
 export const changelogEN: ChangeLogEntry[] = [
     {
         title: "What's New",
+        date: "December 29, 2026",
+        sectionTitle: "Saving forms",
+        features: "Fixes & Improvements",
+        featuresList: [
+            "Collection: if saving a shiny, a form or a favorite form fails (lost connection, for example), a message tells you and the card goes back to its real state",
+        ],
+        close: "Close"
+    },
+    {
+        title: "What's New",
         date: "December 4, 2026",
         sectionTitle: "Shiny of the Week",
         features: "New Features",
