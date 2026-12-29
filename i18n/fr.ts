@@ -284,6 +284,8 @@ export const ui = {
     legend_multi: "Plusieurs générations",
     legend_colors: "Quand un jeu à deux versions est sélectionné, la couleur de fond d'une carte indique la version dans laquelle le Pokémon est disponible.",
     save_error: "Impossible d'enregistrer vos préférences. Réessayez.",
+    collection_save_error: "Impossible d'enregistrer ce changement. Vérifiez votre connexion et réessayez.",
+    forms_load_error: "Impossible de charger vos formes. Rechargez la page avant de les modifier.",
     delete_account_error: "La suppression du compte a échoué. Réessayez ou contactez-nous.",
     migrate_local_data: "Des données enregistrées sur cet appareil ont été trouvées. Voulez-vous les synchroniser avec votre compte ?",
     migrate_sync: "Synchroniser",

@@ -39,6 +39,16 @@ const changelogES_juin2026: ChangeLogEntry = {
 export const changelogES: ChangeLogEntry[] = [
     {
         title: "Novedades",
+        date: "29 de diciembre de 2026",
+        sectionTitle: "Guardado de las formas",
+        features: "Correcciones y mejoras",
+        featuresList: [
+            "Colección: si falla el guardado de un shiny, una forma o una forma favorita (por ejemplo, sin conexión), un mensaje te avisa y la tarjeta vuelve a su estado real",
+        ],
+        close: "Cerrar"
+    },
+    {
+        title: "Novedades",
         date: "4 de diciembre de 2026",
         sectionTitle: "Shiny de la semana",
         features: "Nuevas funcionalidades",

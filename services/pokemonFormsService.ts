@@ -8,58 +8,45 @@ export interface PokemonFormsData {
 }
 
 /**
- * Charger toutes les formes de Pokémon de l'utilisateur
+ * Charger toutes les formes de Pokémon de l'utilisateur.
+ * Lève une erreur en cas d'échec, à ne pas confondre avec « aucune forme ».
  */
 export async function loadPokemonForms(): Promise<PokemonFormsData> {
-    try {
-        return await apiRequest<PokemonFormsData>('pokemon-forms');
-    } catch {
-        return { shinyForms: {}, favoriteForms: {} };
-    }
+    return apiRequest<PokemonFormsData>('pokemon-forms');
 }
 
 /**
- * Toggle le statut shiny d'une forme de Pokémon
+ * Toggle le statut shiny d'une forme de Pokémon (lève une erreur en cas d'échec)
  */
 export async function toggleFormShiny(
     pokemonId: string,
     formId: string,
     isShiny: boolean
-): Promise<boolean> {
-    try {
-        await apiRequest('pokemon-forms', {
-            method: 'POST',
-            body: JSON.stringify({
-                action: 'toggle-shiny',
-                pokemonId,
-                formId,
-                isShiny,
-            }),
-        });
-        return true;
-    } catch {
-        return false;
-    }
+): Promise<void> {
+    await apiRequest('pokemon-forms', {
+        method: 'POST',
+        body: JSON.stringify({
+            action: 'toggle-shiny',
+            pokemonId,
+            formId,
+            isShiny,
+        }),
+    });
 }
 
 /**
- * Définir la forme favorite d'un Pokémon
+ * Définir la forme favorite d'un Pokémon (lève une erreur en cas d'échec)
  */
 export async function setFavoriteForm(
     pokemonId: string,
     formId: string
-): Promise<boolean> {
-    try {
-        await apiRequest('pokemon-forms', {
-            method: 'POST',
-            body: JSON.stringify({
-                action: 'set-favorite',
-                pokemonId,
-                formId,
-            }),
-        });
-        return true;
-    } catch {
-        return false;
-    }
+): Promise<void> {
+    await apiRequest('pokemon-forms', {
+        method: 'POST',
+        body: JSON.stringify({
+            action: 'set-favorite',
+            pokemonId,
+            formId,
+        }),
+    });
 }

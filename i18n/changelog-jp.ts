@@ -39,6 +39,16 @@ const changelogJP_juin2026: ChangeLogEntry = {
 export const changelogJP: ChangeLogEntry[] = [
     {
         title: "更新履歴",
+        date: "2026年12月29日",
+        sectionTitle: "フォルムの保存",
+        features: "修正と改善",
+        featuresList: [
+            "コレクション：色違い、フォルム、お気に入りフォルムの保存に失敗した場合（接続が切れたときなど）、メッセージでお知らせし、カードを実際の状態に戻します",
+        ],
+        close: "閉じる"
+    },
+    {
+        title: "更新履歴",
         date: "2026年12月4日",
         sectionTitle: "今週の色違い",
         features: "新機能",

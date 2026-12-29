@@ -21,6 +21,13 @@ export async function getAuthToken(): Promise<string> {
     return token;
 }
 
+const SESSION_EXPIRED_MESSAGE = 'Session expired';
+
+/** Vrai si l'erreur vient d'une session expirée (le joueur est alors déjà prévenu par `session-expired`) */
+export function isSessionExpiredError(error: unknown): boolean {
+    return error instanceof Error && error.message === SESSION_EXPIRED_MESSAGE;
+}
+
 export async function apiRequest<T>(
     endpoint: string,
     options: RequestInit = {}
@@ -39,7 +46,7 @@ export async function apiRequest<T>(
     if (!response.ok) {
         if (response.status === 401) {
             window.dispatchEvent(new CustomEvent('session-expired'));
-            throw new Error('Session expired');
+            throw new Error(SESSION_EXPIRED_MESSAGE);
         }
 
         const error = await response.json().catch(() => ({ error: 'Request failed' }));
